@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Estoque</title>
+     linking external CSS file 
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Sistema de Estoque</h1>
+            <p>Controle completo do seu inventário</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card produtos">
+                <div class="stat-number" id="totalProdutos">0</div>
+                <div class="stat-label">Total de Produtos</div>
+            </div>
+            <div class="stat-card valor-total">
+                <div class="stat-number" id="valorTotal">R$ 0,00</div>
+                <div class="stat-label">Valor Total do Estoque</div>
+            </div>
+            <div class="stat-card lucro">
+                <div class="stat-number" id="lucroTotal">R$ 0,00</div>
+                <div class="stat-label">Lucro Potencial</div>
+            </div>
+            <div class="stat-card baixo-estoque">
+                <div class="stat-number" id="baixoEstoque">0</div>
+                <div class="stat-label">Produtos em Baixa</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="alertContainer"></div>
+
+            <div class="form-section">
+                <h2>➕ Adicionar Novo Produto</h2>
+                <form id="produtoForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nome">Nome do Produto</label>
+                            <input type="text" id="nome" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoria">Categoria</label>
+                            <select id="categoria" required>
+                                <option value="">Selecione...</option>
+                                <option value="Chocolate">Chocolate</option>
+                                <option value="Chiclete">Chiclete</option>
+                                <option value="Energético">Energético</option>
+                                <option value="Bebidasalcóolicas">Bebidas alcóolicas </option>
+                                <option value="Casa">Casa</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantidade">Quantidade</label>
+                            <input type="number" id="quantidade" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="precoCompra">Preço de Compra (R$)</label>
+                            <input type="number" id="precoCompra" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="precoVenda">Preço de Venda (R$)</label>
+                            <input type="number" id="precoVenda" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="estoqueMinimo">Estoque Mínimo</label>
+                            <input type="number" id="estoqueMinimo" min="0" value="5">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar Produto</button>
+                </form>
+            </div>
+
+            <div class="search-section">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar produtos por nome ou categoria...">
+            </div>
+
+            <div class="products-table">
+                <div class="table-header">
+                    📦 Produtos em Estoque
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Quantidade</th>
+                            <th>Preço Compra</th>
+                            <th>Preço Venda</th>
+                            <th>Lucro Unit.</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="produtosTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px; color: #666;">
+                                Nenhum produto cadastrado ainda. Adicione seu primeiro produto acima! 📝
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+     Modal de Edição 
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close">&times;</span>
+                <h3>✏️ Editar Produto</h3>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="editNome">Nome do Produto</label>
+                        <input type="text" id="editNome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCategoria">Categoria</label>
+                        <select id="editCategoria" required>
+                            <option value="Roupas">Roupas</option>
+                            <option value="Calçados">Calçados</option>
+                            <option value="Acessórios">Acessórios</option>
+                            <option value="Eletrônicos">Eletrônicos</option>
+                            <option value="Casa">Casa</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editQuantidade">Quantidade</label>
+                        <input type="number" id="editQuantidade" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPrecoCompra">Preço de Compra (R$)</label>
+                        <input type="number" id="editPrecoCompra" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPrecoVenda">Preço de Venda (R$)</label>
+                        <input type="number" id="editPrecoVenda" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEstoqueMinimo">Estoque Mínimo</label>
+                        <input type="number" id="editEstoqueMinimo" min="0" required>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn btn-success">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+     linking external JavaScript file 
+    <script src="/JS/script.js"></script>
+</body>
+</html>
